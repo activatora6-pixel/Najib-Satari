@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ps">
+<head>
+  <meta charset="UTF-8">
+  <title> پښتو پوښتنی</title>  </title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #2d2e2f 0%, #3b3d43 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    
+  .quiz-container {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 30px;
+      border-radius: 20px;
+      width: 800px;
+      text-align: center;
+
+      border: 2px white rgba(255, 255, 255, 0.25);
+
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+
+      box-shadow: 0 8px 32px rgba(255, 255, 255, 0.4);
+}
+    
+    .question-number { font-size: 20px; font-weight: bold; margin-bottom: 10px; color: #0062ff; }
+    .question { font-size: 20px; font-weight: bold; margin-bottom: 20px; }
+    .options { text-align: left; }
+    .option { margin: 10px 0; font-size: 18px; }
+    input[type="radio"] { transform: scale(1.5); margin-right: 10px; cursor: pointer; }
+    label { cursor: pointer; }
+    button { margin-top: 20px; padding: 10px 20px; font-size: 16px; border: none; border-radius: 8px; background: #4CAF50; color: white; cursor: pointer; transition: 0.3s; }
+    button:hover { background: #000000; }
+    #result { font-size: 18px; margin-top: 20px; font-weight: bold; }
+    #timer { font-size: 18px; font-weight: bold; color: #ffffff; margin-bottom: 16px; display: Black; }
+    #review { text-align: left; margin-top: 20px; font-size: 16px; }
+    .correct { color: rgb(0, 255, 0); }
+    .wrong { color: rgb(255, 0, 0); }
+
+  </style>
+</head>
+<body>
+
+  </div>
+  <div class="quiz-container">
+    <div id="timer">زمان باقی مانده: 45 ثانیه</div>
+    <div id="quiz"></div>
+    <button id="startBtn" onclick="startQuiz()">سوالات را شروع کنیم !</button>
+    <button id="nextBtn" onclick="nextQuestion()" style="display:none;">سوال بعدی</button>
+    <p id="result"></p>
+    <div id="review"></div>
+  </div>
+
+  <script>
+    const questions = [
+      {question: " د پښتو ژبې ملي شاعر څوک بلل کېږي؟", options: ["رحمان بابا","خوشحال خان ختک","حمزه بابا","اجمل ختک"], answer: "رحمان بابا"},
+      {question: "د «قلم» کلمې جمع څه ده؟", options: ["قلمان","فلمونه","قلم ها","فلمدونه ګان"], answer: "۱۸۷۸"},
+      {question: " فعل څه ته وايي؟", options: [" د شیانو نوم "," د کار ښودونکی ","د ځای نوم ","د صفت ډول"], answer: "د کار ښودونکی "},
+      {question: " لغت: د «لوی» مترادف کوم دی؟", options: [" کوچنی","غټ","تور","سپین"], answer: "غټ"},
+      {question: "؟شعر څه شی دی", options: [" عادي خبرې","علمي متن"," ادبي کلام"," اوږده کیسه"], answer: "ادبي کلام"},
+      {question: "علم او عمل څنګه وي؟", options: [" بې اړیکه ","جلا","یو ځای","مخالف"], answer: "یو ځای "}
+  
+
+    ]
+
+    let currentQuestion = 0;
+    let score = 0;
+    let timeLeft = 45;
+    let timerInterval;
+    let answersReview = [];
+
+    function loadQuestion() {
+      const q = questions[currentQuestion];
+      let quizDiv = document.getElementById("quiz");
+      quizDiv.innerHTML = `
+        <div class="question-number">سوالات ${currentQuestion+1} از ${questions.length} </div>
+        <div class="question">"${q.question}" </div>
+        <div class="options">
+          ${q.options.map((opt, i) => `
+            <div class="option">
+              <input type="radio" id="opt${i}" name="answer" value="${opt}">
+              <label for="opt${i}">${opt}</label>
+            </div>`).join('')}
+        </div>
+      `;
+    }
+
+    function nextQuestion() {
+      let options = document.getElementsByName("answer");
+      let selected;
+      for (let opt of options) {
+        if (opt.checked) { selected = opt.value; }
+      }
+      
+      let correctAns = questions[currentQuestion].answer;
+      if (selected === correctAns) {
+        score++;
+        answersReview.push({q: questions[currentQuestion].question, chosen: selected, correct: true});
+      } else {
+        answersReview.push({q: questions[currentQuestion].question, chosen: selected, correct: false, correctAns: correctAns});
+      }
+      currentQuestion++;
+      if (currentQuestion < questions.length) { loadQuestion(); } else { endQuiz(); }
+    }
+
+    function startTimer() {
+      document.getElementById("timer").style.display = "White";
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").innerText = `زمان باقی مانده: ${timeLeft} ثانیه`;
+        if (timeLeft <= 0) { clearInterval(timerInterval); endQuiz(); }
+      }, 1000);
+    }
+
+    function startQuiz() {
+      document.getElementById("startBtn").style.display = "none";
+      document.getElementById("nextBtn").style.display = "inline-block";
+      loadQuestion();
+      startTimer();
+    }
+
+    function endQuiz() {
+      clearInterval(timerInterval);
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("nextBtn").style.display = "none";
+      document.getElementById("timer").style.display = "none";
+      document.getElementById("result").innerText = `🎉 سوالات تمام شد امتیاز شما: ${score} / ${questions.length}`;
+      let reviewDiv = document.getElementById("review");
+      reviewDiv.innerHTML = "<h3>مرور:</h3>";
+      answersReview.forEach(item => {
+        if (item.correct) {
+          reviewDiv.innerHTML += `<p class="correct">✔ ${item.q} — جواب: ${item.chosen}</p>`;
+        } else {
+          reviewDiv.innerHTML += `<p class="wrong">✘ ${item.q} — جواب: ${item.chosen} |  جواب درست: ${item.correctAns}</p>`;
+        }
+      });
+    }
+  </script>
+</body>
+</html>
